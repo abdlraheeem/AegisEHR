@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispense Medications - Pharmacist Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 32px;
+            color: #17a2b8;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #17a2b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #17a2b8;
+        }
+
+        .btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .prescriptions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .prescription-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #17a2b8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .prescription-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .prescription-card.pending {
+            border-left-color: #ffc107;
+        }
+
+        .prescription-card.dispensed {
+            border-left-color: #28a745;
+            opacity: 0.7;
+        }
+
+        .prescription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .patient-name {
+            font-weight: 700;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.dispensed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .prescription-info {
+            font-size: 13px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .medicine-list {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .medicine-item {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .medicine-item strong {
+            color: #17a2b8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .dispense-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .dispense-item .medicine-name {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .dispense-item .dosage-info {
+            color: #666;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quantity-control input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .stock-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .inventory-table th,
+        .inventory-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .inventory-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .inventory-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .low-stock {
+            background: #fff3cd !important;
+        }
+
+        .out-of-stock {
+            background: #f8d7da !important;
+        }
+
+        @media (max-width: 768px) {
+            .prescriptions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h2>💊 Pharmacist Portal</h2>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="../index.html">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats-bar">
+            <div class="stat-box">
+                <h3 id="pendingCount">0</h3>
+                <p>Pending Prescriptions</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="dispensedToday">0</h3>
+                <p>Dispensed Today</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="lowStockCount">0</h3>
+                <p>Low Stock Items</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="totalMedicines">0</h3>
+                <p>Total Medicines</p>
+            </div>
+        </div>
+
+        <!-- Pending Prescriptions -->
+        <div class="card">
+            <div class="card-header">
+                <span>📋 Pending Prescriptions</span>
+                <button class="btn" onclick="loadPrescriptions()">🔄 Refresh</button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by patient name or MRN...">
+                <button class="btn" onclick="searchPrescriptions()">Search</button>
+            </div>
+
+            <div class="prescriptions-grid" id="prescriptionsGrid">
+                <!-- Prescriptions will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Medicine Inventory -->
+        <div class="card">
+            <div class="card-header">
+                <span>💊 Medicine Inventory</span>
+                <button class="btn" onclick="loadInventory()">🔄 Refresh</button>
+            </div>
+
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Generic Name</th>
+                        <th>Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Unit Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTable">
+                    <!-- Inventory will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Dispense Modal -->
+    <div class="modal" id="dispenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💊 Dispense Prescription</h3>
+                <button class="close-btn" onclick="closeDispenseModal()">&times;</button>
+            </div>
+
+            <div id="modalAlert" class="alert"></div>
+
+            <div id="patientInfo" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <!-- Patient info will be loaded here -->
+            </div>
+
+            <div id="medicinesList">
+                <!-- Medicines will be loaded here -->
+            </div>
+
+            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="confirmDispense()">
+                ✅ Confirm & Dispense
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const PHARMACIST_ID = 1;
+        let currentPrescriptionId = null;
+
+        window.onload = function () {
+            loadDashboardStats();
+            loadPrescriptions();
+            loadInventory();
+        };
+
+        async function loadDashboardStats() {
+            // Simulated stats
+            document.getElementById('pendingCount').textContent = '12';
+            document.getElementById('dispensedToday').textContent = '8';
+            document.getElementById('lowStockCount').textContent = '5';
+            document.getElementById('totalMedicines').textContent = '150';
+        }
+
+        let allPrescriptions = [];
+
+        async function loadPrescriptions() {
+            try {
+                const response = await fetch(`${API_URL}/prescriptions/pending`);
+                const data = await response.json();
+                allPrescriptions = data.prescriptions || []; // Store globally for modal access
+
+                const prescriptionsGrid = document.getElementById('prescriptionsGrid');
+
+                if (allPrescriptions.length === 0) {
+                    prescriptionsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 20px;">No pending prescriptions found.</p>';
+                    return;
+                }
+
+                prescriptionsGrid.innerHTML = allPrescriptions.map(p => `
+                    <div class="prescription-card pending" onclick="openDispenseModal(${p.Script_ID})">
+                        <div class="prescription-header">
+                            <div class="patient-name">${p.Patient_Name}</div>
+                            <span class="status-badge pending">Pending</span>
+                        </div>
+                        <div class="prescription-info">📋 MRN: ${p.MRN_Number}</div>
+                        <div class="prescription-info">👨‍⚕️ Prescribed by: ${p.Doctor_Name || 'Unknown'}</div>
+                        <div class="prescription-info">📅 Date: ${new Date(p.Date_Prescribed).toLocaleString()}</div>
+                        <div class="medicine-list">
+                            ${p.items.map(m => `
+                                <div class="medicine-item">
+                                    <strong>${m.Medicine_Name || m.Commercial_Name || 'Unknown Medicine'}</strong> - ${m.Dosage}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                // Update count
+                document.getElementById('pendingCount').textContent = allPrescriptions.length;
+
+            } catch (error) {
+                console.error('Error loading prescriptions:', error);
+                document.getElementById('prescriptionsGrid').innerHTML = '<p style="color: red;">Failed to load prescriptions.</p>';
+            }
+        }
+
+        function openDispenseModal(prescriptionId) {
+            currentPrescriptionId = prescriptionId;
+            const prescription = allPrescriptions.find(p => p.Script_ID === prescriptionId);
+
+            if (!prescription) return;
+
+            // Load patient info
+            document.getElementById('patientInfo').innerHTML = `
+                <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px;">${prescription.Patient_Name}</div>
+                <div style="color: #666;">📋 MRN: ${prescription.MRN_Number}</div>
+                <div style="color: #666;">📅 Prescribed: ${new Date(prescription.Date_Prescribed).toLocaleString()}</div>
+                <div style="color: #666;">👨‍⚕️ Doctor: ${prescription.Doctor_Name || 'Unknown'}</div>
+            `;
+
+            // Load medicines
+            document.getElementById('medicinesList').innerHTML = prescription.items.map(m => `
+                <div class="dispense-item">
+                    <div class="medicine-name">💊 ${m.Medicine_Name || m.Commercial_Name || 'Unknown Medicine'} (${m.Generic_Name || 'N/A'})</div>
+                    <div class="dosage-info">📋 Dosage: ${m.Dosage}</div>
+                    <div class="dosage-info">📅 Duration: ${m.Duration_Days} days</div>
+                    <div class="dosage-info">📦 Stock Available: ${m.Stock_Quantity} units</div>
+                    
+                    ${m.Stock_Quantity < m.Duration_Days ? '<div class="stock-warning">⚠️ Insufficient Stock</div>' : ''}
+                    
+                    <div class="quantity-control">
+                        <label>Dispense Quantity (Units):</label>
+                        <input type="number" value="10" min="1" disabled title="Auto-deduct simulation">
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('dispenseModal').classList.add('show');
+        }
+
+        async function confirmDispense() {
+            const btn = document.querySelector('button[onclick="confirmDispense()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Processing...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/prescriptions/dispense`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prescription_id: currentPrescriptionId,
+                        pharmacist_id: PHARMACIST_ID
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showModalAlert('✅ ' + result.message, 'success');
+                    setTimeout(() => {
+                        closeDispenseModal();
+                        loadPrescriptions();
+                        loadInventory();
+                        showModalAlert('', ''); // Clear alert
+                    }, 1500);
+                } else {
+                    showModalAlert('❌ ' + (result.error || result.message), 'error');
+                }
+
+            } catch (error) {
+                showModalAlert(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function showModalAlert(message, type) {
+            const alert = document.getElementById('modalAlert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+        }
+
+        function searchPrescriptions() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.prescription-card');
+
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>

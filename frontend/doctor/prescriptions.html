@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions - Doctor Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: #5b6dda;
+        }
+
+        .medicine-list {
+            margin-top: 10px;
+        }
+
+        .medicine-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stock-level {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .stock-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h2>👨‍⚕️ Prescriptions</h2>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="patient-records.html">Patients</a>
+            <a href="prescriptions.html" style="background: rgba(255,255,255,0.2);">Prescriptions</a>
+            <a href="../index.html">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- New Prescription Form -->
+        <div class="main-content">
+            <div class="card">
+                <h3>📝 Write New Prescription</h3>
+                <form id="prescriptionForm">
+                    <div class="form-group">
+                        <label>Select Patient</label>
+                        <select id="patientSelect" required>
+                            <option value="">Loading patients...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Medicine</label>
+                        <select id="medicineSelect" required>
+                            <option value="">Loading medicines...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dosage</label>
+                        <input type="text" placeholder="e.g. 1-0-1 after meals" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (days)</label>
+                        <input type="number" min="1" value="5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea rows="3" placeholder="Additional instructions..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn">Issue Prescription</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="card">
+                <h3>💊 Medicine Stock</h3>
+                <div class="medicine-list" id="stockList">
+                    <p style="text-align: center; color: #888;">Loading stock...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        window.onload = function () {
+            loadPatients();
+            loadMedicines();
+        };
+
+        async function loadPatients() {
+            try {
+                const response = await fetch(`${API_URL}/patients`);
+                const data = await response.json();
+                const select = document.getElementById('patientSelect');
+
+                select.innerHTML = '<option value="">Select a patient</option>' +
+                    data.patients.map(p => `<option value="${p.Patient_ID}">${p.Full_Name} (${p.MRN_Number})</option>`).join('');
+
+                // Check URL params for pre-selection
+                const urlParams = new URLSearchParams(window.location.search);
+                const patientId = urlParams.get('patientId');
+                if (patientId) {
+                    select.value = patientId;
+                }
+
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+
+        async function loadMedicines() {
+            try {
+                const response = await fetch(`${API_URL}/medicines`);
+                const data = await response.json();
+
+                // Populate select
+                const select = document.getElementById('medicineSelect');
+                select.innerHTML = '<option value="">Select medicine</option>' +
+                    data.medicines.map(m => `<option value="${m.Medicine_ID}">${m.Commercial_Name || m.Medicine_Name || 'Unknown'}</option>`).join('');
+
+                // Populate stock list
+                const list = document.getElementById('stockList');
+                list.innerHTML = data.medicines.map(m => `
+                    <div class="medicine-item">
+                        <span>${m.Commercial_Name || m.Medicine_Name || 'Unknown'}</span>
+                        <span class="stock-level ${m.Stock_Quantity < 50 ? 'stock-low' : 'stock-high'}">
+                            ${m.Stock_Quantity !== undefined ? m.Stock_Quantity : (m.Total_Quantity || 0)} units
+                        </span>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading medicines:', error);
+            }
+        }
+
+        document.getElementById('prescriptionForm').onsubmit = async function (e) {
+            e.preventDefault();
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+
+            try {
+                const patientId = document.getElementById('patientSelect').value;
+                const medicineId = document.getElementById('medicineSelect').value;
+
+                if (!patientId || !medicineId) {
+                    alert('Please select both patient and medicine');
+                    return;
+                }
+
+                const payload = {
+                    patient_id: parseInt(patientId),
+                    doctor_id: 1, // Hardcoded for now, should come from session
+                    items: [{
+                        medicine_id: parseInt(medicineId),
+                        dosage: this.querySelector('input[placeholder="e.g. 1-0-1 after meals"]').value,
+                        duration_days: parseInt(this.querySelector('input[type="number"]').value),
+                        frequency: 'Daily' // Defaulting for simple UI
+                    }],
+                    notes: this.querySelector('textarea').value
+                };
+
+                const response = await fetch(`${API_URL}/prescriptions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('✅ Prescription issued successfully!');
+                    this.reset();
+                } else {
+                    alert(`❌ Error: ${result.error || 'Failed to issue prescription'}`);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Network error occurred');
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

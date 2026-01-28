@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admit Patient - AegisEHR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .bed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .bed-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .bed-item:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .bed-item.occupied {
+            background: #f8d7da;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .bed-item.selected {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h2>👩‍💻 Receptionist Portal</h2>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="../index.html">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">➕ Admit New Patient</div>
+
+            <div id="alertBox" class="alert"></div>
+
+            <form id="admitForm">
+                <!-- Patient Information -->
+                <h3 style="margin-bottom: 15px; color: #667eea;">Patient Information</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>MRN Number (Auto-generated)</label>
+                        <input type="text" id="mrnNumber" placeholder="Auto-generated" readonly>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date of Birth *</label>
+                        <input type="date" id="dob" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select id="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                            <option value="O">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="contactNumber" placeholder="0300-1234567">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Emergency Contact</label>
+                        <input type="tel" id="emergencyContact" placeholder="0321-9876543">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Infection Status</label>
+                    <select id="infectionStatus">
+                        <option value="Unknown">Unknown</option>
+                        <option value="COVID-19 Positive">COVID-19 Positive</option>
+                        <option value="TB Suspected">TB Suspected</option>
+                        <option value="MRSA Positive">MRSA Positive</option>
+                        <option value="MDR Infection">MDR Infection</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Diagnosis</label>
+                    <textarea id="diagnosis" rows="3" placeholder="Initial diagnosis..."></textarea>
+                </div>
+
+                <!-- Bed Selection -->
+                <h3 style="margin: 30px 0 15px 0; color: #667eea;">Assign Bed</h3>
+
+                <div class="form-group">
+                    <label>Ward</label>
+                    <select id="wardSelect" onchange="loadBeds()">
+                        <option value="">Select Ward</option>
+                    </select>
+                </div>
+
+                <div class="bed-grid" id="bedGrid">
+                    <!-- Beds will be loaded here -->
+                </div>
+
+                <input type="hidden" id="selectedBedId">
+
+                <div style="margin-top: 30px; display: flex; gap: 15px;">
+                    <button type="submit" class="btn">Admit Patient</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let selectedBedId = null;
+
+        // Load wards on page load
+        window.onload = async function () {
+            await loadWards();
+        };
+
+        async function loadWards() {
+            try {
+                const response = await fetch(`${API_URL}/wards`);
+                const data = await response.json();
+
+                const wardSelect = document.getElementById('wardSelect');
+                data.wards.forEach(ward => {
+                    const option = document.createElement('option');
+                    option.value = ward.Ward_ID;
+                    option.textContent = `${ward.Ward_Name} (${ward.Risk_Level})`;
+                    wardSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading wards:', error);
+            }
+        }
+
+        async function loadBeds() {
+            const wardId = document.getElementById('wardSelect').value;
+            if (!wardId) return;
+
+            try {
+                const response = await fetch(`${API_URL}/wards/${wardId}/beds`);
+                const data = await response.json();
+
+                const bedGrid = document.getElementById('bedGrid');
+                bedGrid.innerHTML = '';
+
+                data.beds.forEach(bed => {
+                    const bedDiv = document.createElement('div');
+                    bedDiv.className = `bed-item ${bed.Is_Occupied ? 'occupied' : ''}`;
+                    bedDiv.innerHTML = `
+                        <div style="font-weight: 600;">${bed.Bed_Number}</div>
+                        <div style="font-size: 12px; color: #888;">
+                            ${bed.Is_Occupied ? '❌ Occupied' : '✅ Available'}
+                        </div>
+                    `;
+
+                    if (!bed.Is_Occupied) {
+                        bedDiv.onclick = () => selectBed(bed.Bed_ID, bedDiv);
+                    }
+
+                    bedGrid.appendChild(bedDiv);
+                });
+            } catch (error) {
+                console.error('Error loading beds:', error);
+            }
+        }
+
+        function selectBed(bedId, element) {
+            // Remove previous selection
+            document.querySelectorAll('.bed-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // Select new bed
+            element.classList.add('selected');
+            selectedBedId = bedId;
+            document.getElementById('selectedBedId').value = bedId;
+        }
+
+        document.getElementById('admitForm').onsubmit = async function (e) {
+            e.preventDefault();
+
+            if (!selectedBedId) {
+                showAlert('Please select a bed', 'error');
+                return;
+            }
+
+            const patientData = {
+                full_name: document.getElementById('fullName').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                contact_number: document.getElementById('contactNumber').value,
+                emergency_contact: document.getElementById('emergencyContact').value,
+                infection_status: document.getElementById('infectionStatus').value
+            };
+
+            try {
+                // Create patient
+                const patientResponse = await fetch(`${API_URL}/patients`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(patientData)
+                });
+
+                const patientResult = await patientResponse.json();
+
+                if (!patientResponse.ok) {
+                    throw new Error(patientResult.error);
+                }
+
+                // Admit patient
+                const admissionData = {
+                    patient_id: patientResult.patient_id,
+                    bed_id: selectedBedId,
+                    diagnosis: document.getElementById('diagnosis').value
+                };
+
+                const admissionResponse = await fetch(`${API_URL}/admissions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(admissionData)
+                });
+
+                const admissionResult = await admissionResponse.json();
+
+                if (admissionResponse.ok) {
+                    showAlert('✅ Patient admitted successfully!', 'success');
+                    setTimeout(() => {
+                        const mrn = patientResult.mrn;
+                        const code = patientResult.wristband_code;
+                        const name = encodeURIComponent(patientData.full_name);
+                        const t = new Date().getTime();
+                        window.location.href = `generate-qr.html?v=${t}&mrn=${mrn}&name=${name}&code=${code}`;
+                    }, 1500);
+                } else {
+                    throw new Error(admissionResult.error);
+                }
+
+            } catch (error) {
+                showAlert(`❌ Error: ${error.message}`, 'error');
+            }
+        };
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+        }
+
+        function resetForm() {
+            document.getElementById('admitForm').reset();
+            selectedBedId = null;
+            document.querySelectorAll('.bed-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+        }
+    </script>
+</body>
+
+</html>

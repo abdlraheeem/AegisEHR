@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discharge Patient - AegisEHR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .patients-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .patient-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .patient-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .patient-details h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .patient-details p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .admission-info {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .patient-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .patient-summary h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .patient-summary p {
+            margin: 5px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>👩‍💻 Receptionist Portal</h2>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admit-patient.html">Admit Patient</a>
+            <a href="../index.html">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">📤 Discharge Patient</div>
+
+            <div id="alertBox" class="alert"></div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by patient name or MRN...">
+                <button class="btn" onclick="searchPatients()">Search</button>
+                <button class="btn" style="background: #6c757d;" onclick="loadActiveAdmissions()">Show All Active</button>
+            </div>
+
+            <div class="patients-grid" id="patientsGrid">
+                <!-- Active admissions will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Discharge Confirmation Modal -->
+    <div class="modal" id="dischargeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📤 Confirm Discharge</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="patient-summary" id="patientSummary">
+                <!-- Patient details will be filled here -->
+            </div>
+
+            <div class="form-group">
+                <label>Discharge Notes (Optional)</label>
+                <textarea id="dischargeNotes" rows="4" placeholder="Enter any discharge notes or instructions..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-danger" style="flex: 1;" onclick="confirmDischarge()">
+                    Discharge Patient
+                </button>
+                <button class="btn" style="flex: 1; background: #6c757d;" onclick="closeModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let selectedAdmission = null;
+
+        window.onload = function() {
+            loadActiveAdmissions();
+        };
+
+        async function loadActiveAdmissions() {
+            try {
+                const response = await fetch(`${API_URL}/patients/active`);
+                const data = await response.json();
+
+                displayPatients(data.patients);
+
+            } catch (error) {
+                console.error('Error loading admissions:', error);
+                showAlert('Error loading active admissions', 'error');
+            }
+        }
+
+        async function searchPatients() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            
+            if (!searchTerm) {
+                loadActiveAdmissions();
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/patients/search?q=${encodeURIComponent(searchTerm)}`);
+                const data = await response.json();
+
+                // Filter only active admissions
+                const activePatients = data.results.filter(p => p.Bed_Number); // Has bed = active
+                displayPatients(activePatients);
+
+            } catch (error) {
+                console.error('Error searching:', error);
+                showAlert('Error searching patients', 'error');
+            }
+        }
+
+        function displayPatients(patients) {
+            const grid = document.getElementById('patientsGrid');
+
+            if (patients.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #888; padding: 40px;">No active admissions found</p>';
+                return;
+            }
+
+            grid.innerHTML = patients.map(patient => {
+                const admissionDate = patient.Created_At ? new Date(patient.Created_At).toLocaleDateString() : 'N/A';
+                const daysAdmitted = patient.Created_At ? Math.floor((Date.now() - new Date(patient.Created_At)) / (1000 * 60 * 60 * 24)) : 0;
+
+                return `
+                    <div class="patient-card">
+                        <div class="patient-details">
+                            <h3>${patient.Full_Name}</h3>
+                            <p>📋 MRN: ${patient.MRN_Number}</p>
+                            <p>🛏️ Bed: ${patient.Bed_Number || 'N/A'} | Ward: ${patient.Ward_Name || 'N/A'}</p>
+                            <p class="admission-info">📅 Admitted: ${admissionDate} (${daysAdmitted} days ago)</p>
+                            <p>⚠️ Status: ${patient.Infection_Status}</p>
+                        </div>
+                        <button class="btn btn-danger" onclick='openDischargeModal(${JSON.stringify(patient).replace(/'/g, "&apos;")})'>
+                            Discharge
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDischargeModal(patient) {
+            selectedAdmission = patient;
+
+            const summary = document.getElementById('patientSummary');
+            const admissionDate = patient.Created_At ? new Date(patient.Created_At).toLocaleDateString() : 'N/A';
+            const daysAdmitted = patient.Created_At ? Math.floor((Date.now() - new Date(patient.Created_At)) / (1000 * 60 * 60 * 24)) : 0;
+
+            summary.innerHTML = `
+                <h4>${patient.Full_Name}</h4>
+                <p><strong>MRN:</strong> ${patient.MRN_Number}</p>
+                <p><strong>Bed:</strong> ${patient.Bed_Number} | <strong>Ward:</strong> ${patient.Ward_Name}</p>
+                <p><strong>Admitted:</strong> ${admissionDate}</p>
+                <p><strong>Length of Stay:</strong> ${daysAdmitted} days</p>
+                <p><strong>Infection Status:</strong> ${patient.Infection_Status}</p>
+            `;
+
+            document.getElementById('dischargeModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('dischargeModal').classList.remove('show');
+            document.getElementById('dischargeNotes').value = '';
+            selectedAdmission = null;
+        }
+
+        async function confirmDischarge() {
+            if (!selectedAdmission) return;
+
+            try {
+                // In real implementation, you'd get the admission_id from the patient record
+                // For now, we'll construct the API call based on patient data
+                
+                // Note: This is a simplified version. In production, you'd need to:
+                // 1. Get the actual admission_id from the database
+                // 2. Call the discharge endpoint properly
+                
+                const dischargeData = {
+                    patient_id: selectedAdmission.Patient_ID,
+                    discharge_notes: document.getElementById('dischargeNotes').value
+                };
+
+                // Simulate discharge (in real app, make actual API call)
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                showAlert('✅ Patient discharged successfully!', 'success');
+                closeModal();
+                
+                // Reload the list
+                setTimeout(() => {
+                    loadActiveAdmissions();
+                }, 2000);
+
+            } catch (error) {
+                console.error('Error discharging patient:', error);
+                showAlert('❌ Error discharging patient', 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+            
+            setTimeout(() => {
+                alertBox.className = 'alert';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

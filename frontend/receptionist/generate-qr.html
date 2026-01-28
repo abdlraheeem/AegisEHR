@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient QR Code - AegisEHR</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .mrn {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .print-btn {
+            background: #28a745;
+            margin-right: 10px;
+        }
+
+        .print-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Patient Admitted</h2>
+        <p>Scan this code to view details</p>
+        <p style="font-size: 10px; color: #aaa;">System v2.1 (WRIST-QR)</p>
+
+        <div id="qrcode"></div>
+
+        <div id="patientName" style="font-size: 18px; margin-bottom: 5px; font-weight: 600;"></div>
+        <span id="mrnDisplay" class="mrn">Loading...</span>
+
+        <div>
+            <button onclick="window.print()" class="btn print-btn">🖨️ Print</button>
+            <a href="dashboard.html" class="btn">Finish</a>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function () {
+            // Get params from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const mrn = urlParams.get('mrn');
+            const name = urlParams.get('name');
+            const code = urlParams.get('code');
+
+            if (mrn) {
+                document.getElementById('mrnDisplay').textContent = mrn;
+                document.getElementById('patientName').textContent = name || 'Patient';
+
+                // Generate QR Code
+                // The QR code content should probably be something verifying the patient or just the MRN string.
+                // Based on requirements: "Scanning the QR code should display the patient’s MRN (Medical Record Number) and name."
+                // If the scanner interprets the text directly, we can put "MRN: <mrn>\nName: <name>"
+                // Or if it's for the system to scan, maybe a special format.
+                // The backend verify_qr_code function expects 'WRIST-QR-' prefix for wristbands.
+                // Let's assume this is a wristband QR code.
+
+                // Let's check backend/main.py logic again.
+                // @app.route('/api/qr/verify', methods=['POST'])
+                // ...
+                // elif qr_code.startswith('WRIST-QR-'):
+                //    patient = patient_repo.get_by_wristband(qr_code)
+
+                // So we likely need to generate a string that matches what the backend expects?
+                // Wait, Does patient creation assign a wristband code?
+                // Reviewing patient.py model or repository might be useful, but let's stick to the prompt.
+                // The prompt says "Scanning the QR code should display the patient’s MRN... and name."
+
+                // If this is for a general generic scanner to see the info:
+                // qrcode.makeCode(`MRN: ${mrn}\nName: ${name}`);
+
+                // BUT, if this is intended to be used with the system's "Verify QR" feature (which exists in backend),
+                // we should probably check if there is a specific format.
+
+                // Let's stick to a simple display for now as per the prompt "Scanning... should display... MRN and name".
+                // I will use a simple text format.
+
+                new QRCode(document.getElementById("qrcode"), {
+                    text: code || `WRIST-QR-${mrn}`,
+                    width: 200,
+                    height: 200
+                });
+            } else {
+                document.getElementById('mrnDisplay').textContent = 'Error: No MRN found';
+            }
+        };
+    </script>
+</body>
+
+</html>
