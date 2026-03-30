@@ -32,10 +32,10 @@ def add_columns():
             print("Dispensed_Date column already exists.")
             
         conn.commit()
-        print("✅ Database schema updated successfully.")
+        print("Database schema updated successfully.")
         
     except Exception as e:
-        print(f"❌ Error updating schema: {e}")
+        print(f"ERROR updating schema: {e}")
         conn.rollback()
     finally:
         conn.close()

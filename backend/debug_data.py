@@ -29,8 +29,8 @@ if wristbands:
     """
     result = patient_repo.execute_custom_query(query, (last_hash,))
     if result:
-        print("✅ SUCCESS: Verification query returned patient:", result[0]['Full_Name'])
+        print("SUCCESS: Verification query returned patient:", result[0]['Full_Name'])
     else:
-        print("❌ FAILURE: Verification query returned nothing!")
+        print("FAILURE: Verification query returned nothing!")
 else:
     print("No wristbands found to test.")
