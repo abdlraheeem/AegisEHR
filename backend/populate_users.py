@@ -35,7 +35,7 @@ def populate_users():
                 'Created_At': datetime.now()
             })
             
-    print("✅ Users populated successfully!")
+    print("Users populated successfully!")
 
 if __name__ == '__main__':
     populate_users()

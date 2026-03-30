@@ -1,4 +1,3 @@
-
 #AegisEHR - Flask Backend API
 #Main application entry point
 
@@ -9,6 +8,11 @@
 from flask import Flask, jsonify, request, session
 from flask_cors import CORS
 from datetime import datetime, date
+
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 # Import repositories
 from repositories.base_repository import BaseRepository
@@ -34,7 +38,7 @@ from models.medicine import Medicine
 # ============================================
 
 app = Flask(__name__)
-app.secret_key = 'aegis_secure_secret_key_2026' # Change in production
+app.secret_key = os.getenv('SECRET_KEY', 'default_insecure_secret_key') # Change in production
 CORS(app, supports_credentials=True)  # Enable CORS with credentials
 
 app.config['JSON_SORT_KEYS'] = False
@@ -729,13 +733,31 @@ def health_check():
 
 
 # ============================================
+# Root Route
+# ============================================
+
+@app.route('/', methods=['GET'])
+def index():
+    """Root endpoint to verify API is running"""
+    return json_response({
+        'message': 'AegisEHR Backend API is running',
+        'endpoints': {
+            'health_check': '/api/health',
+            'dashboard_stats': '/api/dashboard/stats',
+            'qr_verify': '/api/qr/verify (POST)',
+            'login': '/api/login (POST)'
+        }
+    })
+
+
+# ============================================
 # Run Application
 # ============================================
 
 if __name__ == '__main__':
-    print("🚀 AegisEHR Backend Starting...")
-    print("📍 API running at: http://localhost:5000")
-    print("📋 Available endpoints:")
+    print("AegisEHR Backend Starting...")
+    print("API running at: http://localhost:5000")
+    print("Available endpoints:")
     print("   - POST /api/qr/verify")
     print("   - GET  /api/patients")
     print("   - POST /api/patients")

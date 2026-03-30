@@ -18,10 +18,10 @@ def add_password_column():
             alter_query = "ALTER TABLE Users ADD Password_Hash NVARCHAR(255)"
             cursor.execute(alter_query)
             conn.commit()
-            print("✅ Password_Hash column added successfully!")
+            print("Password_Hash column added successfully!")
             
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"ERROR: {e}")
         conn.rollback()
     finally:
         conn.close()
